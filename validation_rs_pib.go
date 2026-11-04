@@ -5,9 +5,9 @@
 package ozzo_rules
 
 import (
-	"strconv"
-
 	"github.com/go-ozzo/ozzo-validation/v4"
+
+	"github.com/altessa-s/ozzo-rules/checkdigit/iso7064"
 )
 
 // ErrRsPIBInvalid is the error that returns when a value is not a valid PIB number.
@@ -39,9 +39,9 @@ func (r RsPIBRule) Validate(data any) error {
 	var ok bool
 	switch t := data.(type) {
 	case string:
-		ok = isValidMod1110(t)
+		ok = iso7064.IsValidMod11_10(t)
 	case int64:
-		ok = isValidMod1110(t)
+		ok = iso7064.IsValidMod11_10(t)
 	default:
 		return r.err
 	}
@@ -69,60 +69,4 @@ func (r RsPIBRule) Error(message string) RsPIBRule {
 func (r RsPIBRule) ErrorObject(err validation.Error) RsPIBRule {
 	r.err = err
 	return r
-}
-
-// nolint: mnd
-func mod1110[T interface{ string | int64 }](data T) (bool, error) {
-	var num string
-
-	switch t := any(data).(type) {
-	case int64:
-		num = strconv.FormatInt(t, 10)
-	default:
-		var ok bool
-		num, ok = t.(string)
-		if !ok {
-			return false, errInvalidNumber
-		}
-	}
-
-	if len(num) != 9 {
-		return false, errInvalidNumber
-	}
-
-	product := int64(10)
-	sum := int64(0)
-
-	numRunes := []rune(num)
-
-	for i := range 8 {
-		n, err := strconv.ParseInt(string(numRunes[i]), 10, 64)
-		if err != nil {
-			return false, errInvalidNumber
-		}
-
-		if sum = (n + product) % 10; sum == 0 {
-			sum = 10
-		}
-
-		product = (2 * sum) % 11
-	}
-
-	lastDigit, err := strconv.ParseInt(string(numRunes[8]), 10, 64)
-	if err != nil {
-		return false, errInvalidNumber
-	}
-
-	checkDigit := (product + lastDigit) % 10
-
-	return checkDigit == int64(1), nil
-}
-
-// IsValidMod11_10 checks if the ISO 7064, MOD 11-10 check digit is valid.
-func isValidMod1110[T interface{ string | int64 }](data T) bool {
-	ok, err := mod1110(data)
-	if err != nil {
-		return false
-	}
-	return ok
 }
