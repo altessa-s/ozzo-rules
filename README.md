@@ -2,6 +2,7 @@
 [![Test](https://github.com/altessa-s/ozzo-rules/actions/workflows/test.yml/badge.svg)](https://github.com/altessa-s/ozzo-rules/actions/workflows/test.yml)
 [![Lint](https://github.com/altessa-s/ozzo-rules/actions/workflows/lint.yml/badge.svg)](https://github.com/altessa-s/ozzo-rules/actions/workflows/lint.yml)
 [![Go Report Card](https://goreportcard.com/badge/github.com/altessa-s/ozzo-rules)](https://goreportcard.com/report/github.com/altessa-s/ozzo-rules)
+[![codecov](https://codecov.io/gh/altessa-s/ozzo-rules/graph/badge.svg)](https://codecov.io/gh/altessa-s/ozzo-rules)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Release](https://img.shields.io/github/v/release/altessa-s/ozzo-rules)](https://github.com/altessa-s/ozzo-rules/releases)
 
@@ -110,6 +111,11 @@ Package `ozzo_rules` provides a comprehensive set of additional validation rules
 |------|-------------|
 | `RsPIB() RsPIBRule` | Validates Serbian Tax Identification Number |
 | `RsMBR() RsMBRRule` | Validates Serbian Company Registration Number |
+
+## Check digits
+
+The [`checkdigit/iso7064`](checkdigit/iso7064) subpackage exposes the ISO 7064 MOD 11-10 check digit used by `RsPIB` for direct use:
+`iso7064.Mod11_10` and `iso7064.IsValidMod11_10` accept a 9-digit `string` or an `int64`. It depends only on the standard library.
 
 ## Examples
 
