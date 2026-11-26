@@ -29,7 +29,8 @@ Package `ozzo_rules` provides a comprehensive set of additional validation rules
 | `CountryCode2() CountryCode2Rule` | Validates ISO 3166-1 alpha-2 country codes |
 | `LangCode2() LangCode2Rule` | Validates ISO 639-1 language codes |
 | `ZipCode() ZipCodeRule` | Validates international postal codes using the postcode library |
-| `Timezone() TimezoneRule` | Validates IANA timezone database names |
+| `Timezone() TimezoneRule` | Accepts non-empty names that `time.LoadLocation` recognizes, including `Local`, plus common timezone abbreviations |
+| `TimezoneStrict() TimezoneRule` | Accepts names that `time.LoadLocation` recognizes, such as `Europe/Moscow`, `UTC`, and `GMT`, with the empty string and `Local` excluded |
 
 ### Contact Information Validators
 
@@ -139,7 +140,8 @@ You can find all validation examples in the [examples](./examples) directory.
 - **Phone Validation**: Requires explicit country code; cannot auto-detect from national formats
 - **ZipCode Validation**: Limited by postcode library's country support
 - **Language Codes**: Only ISO 639-1 (2-letter) codes supported; ISO 639-2/3 not supported
-- **Timezone Validation**: Requires exact IANA timezone names or known abbreviations
+- **Timezone Validation**: depends on the zone data available to `time.LoadLocation`; names are not case-normalized, so
+  case-insensitive file systems may accept other spellings. Only `Timezone()` and `TimezoneOrNil()` fall back to known abbreviations.
 
 ## See Also
 
