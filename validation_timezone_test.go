@@ -6,9 +6,103 @@ package ozzo_rules
 
 import (
 	"testing"
+	"time"
 
 	"github.com/go-ozzo/ozzo-validation/v4"
+
+	// The embedded zone database makes the results independent of the host.
+	_ "time/tzdata"
 )
+
+func TestTimezoneRule_Strict(t *testing.T) {
+	tests := []struct {
+		name           string
+		value          any
+		wantDefaultErr bool
+		wantStrictErr  bool
+	}{
+		{"regional name", "Europe/Moscow", false, false},
+		{"UTC", "UTC", false, false},
+		{"GMT", "GMT", false, false},
+		{"Local", "Local", false, true},
+		{"empty", "", true, true},
+		{"unknown zone", "Mars/Phobos", true, true},
+		{"pointer to valid", timezoneStrPtr("Europe/Moscow"), false, false},
+		{"pointer to Local", timezoneStrPtr("Local"), false, true},
+		{"nil pointer", (*string)(nil), true, true},
+		{"nil", nil, true, true},
+		{"integer", 42, true, true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := Timezone().Validate(tt.value)
+			if (err != nil) != tt.wantDefaultErr {
+				t.Errorf("Timezone().Validate(%v) = %v, want error: %t", tt.value, err, tt.wantDefaultErr)
+			}
+
+			err = TimezoneStrict().Validate(tt.value)
+			if !tt.wantStrictErr {
+				if err != nil {
+					t.Errorf("TimezoneStrict().Validate(%v) = %v, want nil", tt.value, err)
+				}
+				return
+			}
+			if got, ok := err.(validation.Error); !ok || got.Code() != ErrTimezoneInvalid.Code() ||
+				got.Error() != ErrTimezoneInvalid.Error() {
+				t.Errorf("TimezoneStrict().Validate(%v) = %v, want %s (%s)",
+					tt.value, err, ErrTimezoneInvalid, ErrTimezoneInvalid.Code())
+			}
+		})
+	}
+}
+
+// TestTimezoneRule_StrictAbbreviations checks every fallback abbreviation:
+// the default rule accepts it, the strict rule follows time.LoadLocation.
+func TestTimezoneRule_StrictAbbreviations(t *testing.T) {
+	rejected := 0
+
+	for abbr := range knownTimezoneAbbreviations {
+		if err := Timezone().Validate(abbr); err != nil {
+			t.Errorf("Timezone().Validate(%q) = %v, want nil", abbr, err)
+		}
+
+		_, loadErr := time.LoadLocation(abbr)
+		strictErr := TimezoneStrict().Validate(abbr)
+
+		if (loadErr == nil) != (strictErr == nil) {
+			t.Errorf("TimezoneStrict().Validate(%q) = %v, but time.LoadLocation error = %v", abbr, strictErr, loadErr)
+		}
+
+		if strictErr != nil {
+			rejected++
+		}
+	}
+
+	if rejected == 0 {
+		t.Fatal("the zone database loads every fallback abbreviation; the strict rejection is not exercised")
+	}
+}
+
+func TestTimezoneRule_StrictModifiers(t *testing.T) {
+	if err := TimezoneStrict().When(false).Validate("Local"); err != nil {
+		t.Errorf("TimezoneStrict().When(false).Validate(%q) = %v, want nil", "Local", err)
+	}
+
+	customMsg := "custom timezone error"
+
+	err := TimezoneStrict().Error(customMsg).Validate("Local")
+	if err == nil || err.Error() != customMsg {
+		t.Errorf("TimezoneStrict().Error(...).Validate(%q) = %v, want %q", "Local", err, customMsg)
+	}
+
+	customErr := validation.NewError("custom_code", "custom message")
+
+	err = TimezoneStrict().ErrorObject(customErr).Validate("PST")
+	if err == nil || err.Error() != "custom message" {
+		t.Errorf("TimezoneStrict().ErrorObject(...).Validate(%q) = %v, want %q", "PST", err, "custom message")
+	}
+}
 
 func TestTimezoneRule(t *testing.T) {
 	tests := []struct {
