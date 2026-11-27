@@ -51,6 +51,7 @@ Package `ozzo_rules` provides a comprehensive set of additional validation rules
 |------|-------------|
 | `Birthdate() BirthdateRule` | Validates birthdates in YYYY-MM-DD format |
 | `Timestamp() TimestampRule` | Validates Unix timestamps (seconds since epoch) |
+| `TimeOfDay() TimeOfDayRule` | Accepts an empty string or a 24-hour time in `HH:MM` format (`00:00`–`23:59`) |
 | `Duration() DurationRule` | Validates Go duration strings (e.g., "1h30m", "5s") |
 | `DurationLimit(min, max time.Duration) DurationLimitRule` | Validates durations within specified bounds |
 
