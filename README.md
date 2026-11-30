@@ -51,6 +51,7 @@ Package `ozzo_rules` provides a comprehensive set of additional validation rules
 |------|-------------|
 | `Birthdate() BirthdateRule` | Validates birthdates in YYYY-MM-DD format |
 | `Timestamp() TimestampRule` | Validates Unix timestamps (seconds since epoch) |
+| `TimeOfDay() TimeOfDayRule` | Accepts an empty string or a 24-hour time in `HH:MM` format (`00:00`–`23:59`) |
 | `Duration() DurationRule` | Validates Go duration strings (e.g., "1h30m", "5s") |
 | `DurationLimit(min, max time.Duration) DurationLimitRule` | Validates durations within specified bounds |
 
@@ -58,6 +59,7 @@ Package `ozzo_rules` provides a comprehensive set of additional validation rules
 
 | Rule | Description |
 |------|-------------|
+| `DomainName() DomainNameRule` | Accepts an empty string or an ASCII domain name of up to 253 bytes with at least two RFC 1123 labels, a final label containing a non-digit, and no trailing dot. A-labels (`xn--`) are allowed |
 | `ListenAddress() ListenAddressRule` | Validates network listen addresses (host:port format) |
 | `ServerAddress() ServerAddressRule` | Validates server addresses (host:port or just host) |
 | `PortRange() PortRangeRule` | Validates port range strings (e.g., "8080" or "8000-9000") |
